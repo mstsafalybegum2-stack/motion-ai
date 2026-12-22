@@ -3,46 +3,280 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motion AI</title>
+<title>Motion AI Studio</title>
 <style>
+  :root { --bg:#050f0b; --panel:#0b1f17; --line:#1a3a2d; --accent:#dce522; --text:#e8f5ee; --muted:#86a89a; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: sans-serif; background: #0a1f1a; color: #fff; padding: 16px; }
-  h1 { font-size: 22px; margin-bottom: 12px; color: #dce522; }
-  label { display: block; margin: 12px 0 6px; font-size: 14px; }
-  input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2a4a40; background: #12302a; color: #fff; font-size: 15px; }
-  textarea { height: 140px; }
-  button { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 8px; background: #dce522; color: #000; font-weight: bold; font-size: 15px; }
-  #status { margin-top: 10px; font-size: 14px; color: #9fd; }
-  #stage { margin-top: 16px; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; position: relative; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+  .logo small { background: var(--accent); color: #000; font-size: 10px; padding: 2px 7px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
+  .badge { font-size: 12px; color: var(--muted); }
+  nav { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; background: #07170f; border-bottom: 1px solid var(--line); }
+  nav button { white-space: nowrap; padding: 8px 15px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: #cfe9dc; font-size: 13px; cursor: pointer; }
+  nav button.active { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+  main { padding: 14px; max-width: 1000px; margin: 0 auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  label { display: block; font-size: 12px; margin: 12px 0 6px; color: var(--muted); font-weight: 600; }
+  input, textarea, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #25483a; background: #0f2a20; color: #fff; font-size: 15px; font-family: inherit; }
+  textarea { height: 140px; resize: vertical; line-height: 1.6; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; min-width: 0; }
+  .btn { margin-top: 14px; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #000; font-weight: 800; font-size: 15px; width: 100%; cursor: pointer; }
+  .btn:disabled { opacity: .5; }
+  .btn.alt { background: #15332a; color: var(--accent); border: 1px solid var(--line); }
+  .tip { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.8; }
+  #status { margin-top: 12px; font-size: 14px; color: #9fe8c2; min-height: 20px; }
+  #stage { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
   #stage iframe { width: 100%; height: 100%; border: 0; }
+  .toolbar { display: flex; gap: 8px; margin-top: 10px; }
+  .toolbar .btn { margin-top: 0; font-size: 13px; padding: 10px; }
+  .hidden { display: none; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .chip { padding: 7px 12px; border-radius: 16px; border: 1px solid var(--line); background: #0f2a20; font-size: 12px; cursor: pointer; color: #cfe9dc; }
+  .chip.on { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+  .vitem { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 13px; gap: 8px; }
+  .vitem span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vitem button { padding: 6px 10px; border-radius: 8px; border: 0; background: var(--accent); color: #000; font-weight: 700; font-size: 12px; }
+  .vitem button.del { background: #3a1d1d; color: #f99; }
 </style>
 </head>
 <body>
-<h1>Motion AI</h1>
 
-<label>Gemini API key</label>
-<input id="key" type="password" placeholder="এখানে key বসান">
+<header>
+  <div class="logo">Motion AI<small>STUDIO</small></div>
+  <div class="badge" id="keyBadge">key নেই</div>
+</header>
 
-<label>আপনার স্ক্রিপ্ট</label>
-<textarea id="script" placeholder="এখানে স্ক্রিপ্ট লিখুন..."></textarea>
+<nav>
+  <button class="active" data-tab="studio">স্টুডিও</button>
+  <button data-tab="videos">আমার ভিডিও</button>
+  <button data-tab="settings">সেটিংস</button>
+</nav>
 
-<button id="go">ভিডিও বানাও</button>
-<div id="status"></div>
-<div id="stage"></div>
+<main>
+
+  <section id="tab-studio">
+    <div class="card">
+      <h2>নতুন ভিডিও বানাও</h2>
+      <div class="sub">স্ক্রিপ্ট সাদামাটাভাবে লিখুন, বাকি গ্রাফিক্স আমাদের AI বানাবে</div>
+
+      <label>আপনার স্ক্রিপ্ট</label>
+      <textarea id="script" placeholder="যেমন: আমাদের কোম্পানি ঢাকায় তাজা সবজি বিক্রি করে..."></textarea>
+
+      <label>স্টাইল</label>
+      <div class="chips" id="styleChips">
+        <div class="chip on" data-v="clean SaaS explainer: flat modern shapes, soft gradients, smooth easing, calm professional pace">পরিষ্কার এক্সপ্লেইনার</div>
+        <div class="chip" data-v="bold energetic social media reel: fast cuts, huge text, punchy overshoot, high contrast">সোশ্যাল রিল</div>
+        <div class="chip" data-v="elegant minimal corporate: generous whitespace, thin lines, slow graceful fades">কর্পোরেট মিনিমাল</div>
+        <div class="chip" data-v="playful colorful education style: rounded shapes, friendly icons, bouncy motion">শিক্ষামূলক</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>দৈর্ঘ্য</label>
+          <select id="duration">
+            <option value="15">১৫ সেকেন্ড</option>
+            <option value="30" selected>৩০ সেকেন্ড</option>
+            <option value="45">৪৫ সেকেন্ড</option>
+            <option value="60">১ মিনিট</option>
+          </select>
+        </div>
+        <div>
+          <label>রংয়ের ছক</label>
+          <select id="palette">
+            <option value="deep green background #06150f with yellow #dce522 accent and white text">সবুজ + হলুদ</option>
+            <option value="deep navy background #0a1228 with cyan #22d3ee accent and white text">নেভি + সায়ান</option>
+            <option value="near black background #0b0b0f with orange #ff7a1a accent and white text">কালো + কমলা</option>
+            <option value="clean white background #ffffff with indigo #4f46e5 accent and dark text">সাদা + ইন্ডিগো</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>ভাষা</label>
+          <select id="lang">
+            <option value="Bangla">বাংলা</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <div>
+          <label>আকার</label>
+          <select id="ratio">
+            <option value="16/9">ল্যান্ডস্কেপ 16:9</option>
+            <option value="9/16">ভার্টিক্যাল 9:16</option>
+            <option value="1/1">স্কোয়ার 1:1</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" id="go">ভিডিও বানাও</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>প্রিভিউ</h2>
+      <div class="sub">তৈরি হলে এখানে চলবে</div>
+      <div id="stage"><div class="empty">এখনো কোনো ভিডিও নেই</div></div>
+      <div class="toolbar">
+        <button class="btn alt" id="replay">আবার চালাও</button>
+        <button class="btn alt" id="saveVideo">সংরক্ষণ করো</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-videos" class="hidden">
+    <div class="card">
+      <h2>আমার ভিডিও</h2>
+      <div class="sub">এই ফোনে সংরক্ষিত ভিডিওগুলো</div>
+      <div id="vlist"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>AI সংযোগ</h2>
+      <div class="sub">আপনার নিজস্ব Gemini key, শুধু আপনার ফোনেই থাকে</div>
+      <label>Gemini API key</label>
+      <input id="key" type="password" placeholder="এখানে key বসান">
+      <button class="btn" id="save">key সংরক্ষণ করুন</button>
+      <a class="btn alt" style="display:block;text-align:center;text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key পাওয়ার জায়গায় যান</a>
+      <div class="tip">
+        ১. উপরের বোতাম চাপুন, Google AI Studio নতুন ট্যাবে খুলবে।<br>
+        ২. সেখানে Create API key চেপে key বানিয়ে কপি করুন।<br>
+        ৩. এখানে ফিরে এসে বসিয়ে সংরক্ষণ করুন।
+      </div>
+    </div>
+  </section>
+
+</main>
 
 <script>
-const keyEl = document.getElementById('key');
+const $ = id => document.getElementById(id);
+const keyEl = $('key');
+let currentHtml = '';
+let styleVal = document.querySelector('#styleChips .chip.on').dataset.v;
+
+function refreshBadge() {
+  const k = localStorage.getItem('gkey');
+  $('keyBadge').textContent = k ? 'key দেওয়া আছে' : 'key নেই';
+}
 keyEl.value = localStorage.getItem('gkey') || '';
+refreshBadge();
+
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    ['studio','videos','settings'].forEach(t => $('tab-' + t).classList.toggle('hidden', b.dataset.tab !== t));
+    if (b.dataset.tab === 'videos') renderVideos();
+  };
+});
+
+document.querySelectorAll('#styleChips .chip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('#styleChips .chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    styleVal = c.dataset.v;
+  };
+});
+
+$('save').onclick = () => {
+  localStorage.setItem('gkey', keyEl.value.trim());
+  refreshBadge();
+  alert('key সংরক্ষণ হয়েছে');
+};
+
+function getVideos() { try { return JSON.parse(localStorage.getItem('videos') || '[]'); } catch (e) { return []; } }
+function renderVideos() {
+  const list = getVideos();
+  const box = $('vlist');
+  box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="empty">এখনো কোনো ভিডিও সংরক্ষণ করা হয়নি</div>'; return; }
+  list.forEach((v, i) => {
+    const d = document.createElement('div');
+    d.className = 'vitem';
+    d.innerHTML = '<span></span><button>চালাও</button><button class="del">মুছুন</button>';
+    d.querySelector('span').textContent = v.title;
+    d.querySelectorAll('button')[0].onclick = () => { showVideo(v.html); document.querySelector('[data-tab=studio]').click(); };
+    d.querySelectorAll('button')[1].onclick = () => { const l = getVideos(); l.splice(i, 1); localStorage.setItem('videos', JSON.stringify(l)); renderVideos(); };
+    box.appendChild(d);
+  });
+}
+
+function showVideo(html) {
+  currentHtml = html;
+  const stage = $('stage');
+  stage.style.aspectRatio = $('ratio').value;
+  stage.innerHTML = '';
+  const frame = document.createElement('iframe');
+  frame.srcdoc = html;
+  stage.appendChild(frame);
+}
+
+$('replay').onclick = () => { if (currentHtml) showVideo(currentHtml); };
+$('saveVideo').onclick = () => {
+  if (!currentHtml) { alert('আগে একটা ভিডিও বানান'); return; }
+  const list = getVideos();
+  list.unshift({ title: ($('script').value.trim().slice(0, 40) || 'ভিডিও'), html: currentHtml });
+  localStorage.setItem('videos', JSON.stringify(list.slice(0, 20)));
+  alert('সংরক্ষণ হয়েছে');
+};
+
+const MASTER = `
+You are a world-class senior motion graphics designer and creative coder. Convert the user's script into ONE complete, self-contained HTML page (HTML + CSS + JS in a single file, no external libraries, no network requests, no external images or fonts). It plays as a polished animated explainer video.
+
+=== STAGE ===
+- html and body fill 100% width and height, margin 0, overflow hidden. Build everything inside one root stage element that fills the viewport. Use viewport units or container-relative sizing so it looks correct in 16:9, 9:16 and 1:1.
+- Respect the requested palette exactly. Build a small set of CSS variables for background, text, accent and a muted tone. Use a subtle gradient background plus 2 or 3 large softly blurred shapes that drift slowly behind everything.
+
+=== SCENE STRUCTURE ===
+- Break the script into 4 to 8 scenes. One idea per scene. Give each scene a short headline (maximum 7 words) and at most one short supporting line, written in the language of the script.
+- Only ONE scene is visible at any moment. A scene must fully finish its exit animation and then be set to display:none or visibility:hidden BEFORE the next scene begins to enter. Text from two scenes must never be on screen together. This is the most important rule.
+- Add a visual for every scene: a large emoji or a simple CSS or inline SVG icon or shape group that illustrates the idea, never a blank text-only scene.
+- Scene lengths follow reading speed: roughly 0.35 seconds per word plus 1.2 seconds of hold, scaled so the total matches the requested duration.
+
+=== MOTION PRINCIPLES ===
+- Never use linear easing. Entrances use ease-out, for example cubic-bezier(0.22, 1, 0.36, 1). Use a gentle overshoot like cubic-bezier(0.34, 1.56, 0.64, 1) only for icons and badges. Exits are quicker than entrances, about 60 percent of the entrance time, and use ease-in.
+- Stagger text word by word with 70 to 110 ms between words. Each word fades in, slides up about 24px and loses a slight blur. Never animate every letter for Bangla text, because splitting Bangla into letters breaks the conjuncts. Always split by words.
+- Headline first, then icon, then supporting line, each offset by about 150 ms so the eye is led in order.
+- Icons pop with a scale from 0.6 to 1 with overshoot, and then float gently up and down by a few pixels for the rest of the scene.
+- Scene transitions vary between a slide, a soft zoom and a fade, but stay consistent in tone. Add a thin accent colored line that draws across during the scene as a rhythm marker.
+- Include a slim progress bar at the bottom that fills across the whole video duration.
+- Allow a short 300 ms empty pause between scenes so the viewer can breathe.
+
+=== TYPOGRAPHY ===
+- Use font-family: 'Noto Sans Bengali','Hind Siliguri','Kalpurush',system-ui,sans-serif. Headline size around 7 percent of stage height or width whichever is smaller, never smaller than 28px. Supporting line about 55 percent of headline size. Strong contrast between text and background.
+- Center align, generous padding of at least 8 percent on every side. Text must wrap and never overflow or clip. Use word-break: normal and line-height 1.35.
+
+=== TIMING ENGINE ===
+- Drive everything from one JavaScript timeline using async functions with await sleep(ms) or setTimeout. Use CSS transitions or the Web Animations API for the actual motion. Reset all scene state before each scene begins.
+- The whole video loops forever, restarting cleanly from scene one.
+
+=== OUTPUT ===
+- Output ONLY the raw HTML document, starting with <!DOCTYPE html>. No markdown fences, no commentary.
+`;
 
 async function generate() {
-  const key = keyEl.value.trim();
-  const script = document.getElementById('script').value.trim();
-  const status = document.getElementById('status');
-  if (!key || !script) { status.textContent = 'key আর স্ক্রিপ্ট দুটোই দিন'; return; }
-  localStorage.setItem('gkey', key);
-  status.textContent = 'AI অ্যানিমেশন বানাচ্ছে...';
+  const key = keyEl.value.trim() || localStorage.getItem('gkey') || '';
+  const script = $('script').value.trim();
+  const status = $('status');
+  if (!key) { status.textContent = 'প্রথমে সেটিংসে গিয়ে key বসান'; return; }
+  if (!script) { status.textContent = 'স্ক্রিপ্ট লিখুন'; return; }
+  $('go').disabled = true;
+  status.textContent = 'AI অ্যানিমেশন বানাচ্ছে, ১০ থেকে ১৫ সেকেন্ড লাগতে পারে...';
 
-  const prompt = 'You are a motion graphics designer. Turn this script into ONE complete self-contained HTML page (HTML, CSS, JS in one file, no external libraries). It must show a 16:9 animated explainer with several scenes that play automatically one after another using CSS or JS animation, with large clean text in the same language as the script, dark green background and yellow accent colors. Each scene lasts about 4 seconds and the whole thing loops. Output ONLY the raw HTML, no markdown fences.\n\nScript:\n' + script;
+  const prompt = MASTER
+    + '\nSTYLE: ' + styleVal
+    + '\nPALETTE: ' + $('palette').value
+    + '\nLANGUAGE of all on-screen text: ' + $('lang').value
+    + '\nASPECT RATIO: ' + $('ratio').value
+    + '\nTOTAL DURATION: about ' + $('duration').value + ' seconds'
+    + '\n\nSCRIPT:\n' + script;
 
   try {
     const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + key, {
@@ -51,20 +285,17 @@ async function generate() {
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
     const data = await res.json();
-    if (data.error) { status.textContent = 'ভুল: ' + data.error.message; return; }
+    if (data.error) { status.textContent = 'ভুল: ' + data.error.message; $('go').disabled = false; return; }
     let html = data.candidates[0].content.parts[0].text;
     html = html.replace(/^```html\s*/i, '').replace(/```\s*$/, '');
-    const stage = document.getElementById('stage');
-    stage.innerHTML = '';
-    const frame = document.createElement('iframe');
-    frame.srcdoc = html;
-    stage.appendChild(frame);
+    showVideo(html);
     status.textContent = 'তৈরি হয়েছে!';
   } catch (e) {
     status.textContent = 'সমস্যা হয়েছে: ' + e.message;
   }
+  $('go').disabled = false;
 }
-document.getElementById('go').onclick = generate;
+$('go').onclick = generate;
 </script>
 </body>
 </html>
