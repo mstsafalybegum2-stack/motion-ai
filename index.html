@@ -1,439 +1,481 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motion AI Studio</title>
-<style>
-  :root { --bg:#050f0b; --panel:#0b1f17; --line:#1a3a2d; --accent:#dce522; --text:#e8f5ee; --muted:#86a89a; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-  .logo { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
-  .logo small { background: var(--accent); color: #000; font-size: 10px; padding: 2px 7px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
-  .badge { font-size: 12px; color: var(--muted); }
-  nav { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; background: #07170f; border-bottom: 1px solid var(--line); }
-  nav button { white-space: nowrap; padding: 8px 15px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: #cfe9dc; font-size: 13px; cursor: pointer; }
-  nav button.active { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
-  main { padding: 14px; max-width: 1000px; margin: 0 auto; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .card h2 { font-size: 16px; margin-bottom: 4px; }
-  .card .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-  label { display: block; font-size: 12px; margin: 12px 0 6px; color: var(--muted); font-weight: 600; }
-  input, textarea, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #25483a; background: #0f2a20; color: #fff; font-size: 15px; font-family: inherit; }
-  textarea { height: 90px; resize: vertical; line-height: 1.6; }
-  .row { display: flex; gap: 10px; }
-  .row > div { flex: 1; min-width: 0; }
-  .btn { margin-top: 14px; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #000; font-weight: 800; font-size: 15px; width: 100%; cursor: pointer; }
-  .btn:disabled { opacity: .5; }
-  .btn.alt { background: #15332a; color: var(--accent); border: 1px solid var(--line); }
-  .tip { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.8; }
-  #status { margin-top: 12px; font-size: 14px; color: #9fe8c2; min-height: 20px; }
-  .hidden { display: none; }
-  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .chip { padding: 7px 12px; border-radius: 16px; border: 1px solid var(--line); background: #0f2a20; font-size: 12px; cursor: pointer; color: #cfe9dc; }
-  .chip.on { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
-  .vitem { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 13px; gap: 8px; }
-  .vitem span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vitem button { padding: 6px 10px; border-radius: 8px; border: 0; background: var(--accent); color: #000; font-weight: 700; font-size: 12px; }
-  .vitem button.del { background: #3a1d1d; color: #f99; }
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>Motion AI - Animation Studio</title>
 
-  .player { background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
-  #stageBox { width: 100%; display: flex; justify-content: center; background: #000; }
-  #stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
-  #stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
-  .controls { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0a1a13; }
-  .controls button { border: 0; background: var(--accent); color: #000; font-weight: 800; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
-  .bar { flex: 1; height: 6px; background: #1a3a2d; border-radius: 4px; overflow: hidden; }
-  .bar > div { height: 100%; width: 0%; background: var(--accent); }
-  .time { font-size: 12px; color: var(--muted); min-width: 70px; text-align: right; }
+<style>
+:root {
+  --bg:#080d19;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --text:#f4f7ff;
+  --muted:#94a3b8;
+  --accent:#7657ff;
+  --cyan:#27d6c5;
+  --border:#26334a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#0d1423;border-right:1px solid var(--border);
+ padding:24px 16px;flex-shrink:0;
+}
+.logo{font-size:25px;font-weight:900;margin-bottom:35px}
+.logo span{color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:8px}
+.nav button{
+ text-align:left;padding:13px;border:0;border-radius:10px;
+ background:transparent;color:var(--muted);
+}
+.nav button.active,.nav button:hover{
+ background:#202342;color:white;
+}
+.main{flex:1;min-width:0;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar h2{margin:0;font-size:22px}
+.avatar{
+ width:40px;height:40px;border-radius:50%;
+ background:linear-gradient(135deg,#7657ff,#27d6c5);
+ display:grid;place-items:center;font-weight:bold;
+}
+.page{display:none}
+.page.active{display:block}
+.hero{
+ background:linear-gradient(120deg,#28215a,#102b3e);
+ border:1px solid #413b78;border-radius:18px;
+ padding:28px;margin-bottom:25px;
+}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero p{color:#c3c9dc}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ padding:20px;border-radius:15px;margin-bottom:16px;
+}
+.card h3{margin-top:0}
+.stat{font-size:28px;font-weight:bold}
+.muted{color:var(--muted);font-size:13px}
+label{display:block;margin:15px 0 8px;font-size:14px}
+input,textarea,select{
+ width:100%;background:#0a1220;color:white;
+ border:1px solid var(--border);padding:13px;
+ border-radius:9px;outline:none;
+}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.btn{
+ border:0;background:var(--accent);color:white;
+ padding:12px 18px;border-radius:9px;font-weight:bold;
+}
+.btn.secondary{background:#25344b}
+.btn.success{background:#0b987f}
+.btn.danger{background:#a83249}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.format{
+ background:#0b1423;border:1px solid var(--border);
+ border-radius:10px;padding:14px;color:white;text-align:center;
+}
+.format.selected{border:2px solid var(--accent)}
+.upload{
+ border:2px dashed #394b6b;padding:25px;text-align:center;
+ border-radius:12px;background:#0b1423;
+}
+.preview{
+ background:#060b14;border:1px solid var(--border);
+ border-radius:12px;min-height:200px;
+ display:grid;place-items:center;text-align:center;padding:20px;
+}
+.progress{height:7px;background:#25344b;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:var(--cyan);width:0;transition:.3s}
+.project{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;border-bottom:1px solid var(--border);padding:14px 0;
+}
+.small{font-size:12px;color:var(--muted)}
+.badge{background:#26334b;padding:5px 9px;border-radius:20px;font-size:11px}
+.auth{
+ position:fixed;inset:0;background:#080d19;z-index:20;
+ display:none;align-items:center;justify-content:center;padding:20px;
+}
+.authbox{width:100%;max-width:400px;background:var(--panel);padding:28px;border:1px solid var(--border);border-radius:18px}
+.mobile-menu{display:none}
+@media(max-width:800px){
+ .sidebar{width:65px;padding:15px 7px}
+ .logo{font-size:0;text-align:center}
+ .logo:after{content:"M";font-size:25px}
+ .nav button{font-size:0;text-align:center}
+ .nav button:before{content:attr(data-icon);font-size:19px}
+ .grid{grid-template-columns:1fr}
+ .main{padding:15px}
+ .hero h1{font-size:24px}
+ .format-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
 
-<header>
-  <div class="logo">Motion AI<small>STUDIO</small></div>
-  <div class="badge" id="keyBadge">key নেই</div>
-</header>
+<div class="auth" id="auth">
+ <div class="authbox">
+  <div class="logo">Motion<span> AI</span></div>
+  <h2 id="authTitle">Welcome to Motion AI</h2>
+  <p class="muted">Sign in to your creative workspace.</p>
+  <label>Email</label>
+  <input id="email" type="email" placeholder="Enter email">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Enter password">
+  <div class="actions">
+   <button class="btn" onclick="localLogin()">Continue</button>
+   <button class="btn secondary" onclick="googleLogin()">Google Sign In</button>
+  </div>
+  <p class="small" id="authMessage"></p>
+  <p class="small">Authentication is a local preview until Firebase is configured.</p>
+ </div>
+</div>
 
-<nav>
-  <button class="active" data-tab="studio">স্টুডিও</button>
-  <button data-tab="videos">আমার ভিডিও</button>
-  <button data-tab="settings">সেটিংস</button>
-</nav>
+<div class="layout">
+<aside class="sidebar">
+ <div class="logo">Motion<span> AI</span></div>
+ <div class="nav">
+  <button class="active" data-icon="⌂" onclick="showPage('dashboard',this)">Dashboard</button>
+  <button data-icon="✦" onclick="showPage('create',this)">Create Animation</button>
+  <button data-icon="▣" onclick="showPage('projects',this)">My Projects</button>
+  <button data-icon="◉" onclick="showPage('media',this)">Media Library</button>
+  <button data-icon="◷" onclick="showPage('history',this)">Generation History</button>
+  <button data-icon="⚙" onclick="showPage('settings',this)">Settings</button>
+  <button data-icon="♙" onclick="showPage('profile',this)">My Profile</button>
+ </div>
+ <div style="margin-top:35px">
+  <button class="btn secondary" style="width:100%" onclick="logout()">Log out</button>
+ </div>
+</aside>
 
-<main>
+<main class="main">
+ <div class="topbar">
+  <h2 id="pageTitle">Dashboard</h2>
+  <div class="avatar" id="avatar">M</div>
+ </div>
 
-  <section id="tab-studio">
-    <div class="card">
-      <h2>নতুন ভিডিও বানাও</h2>
-      <div class="sub">স্ক্রিপ্ট সাদামাটাভাবে লিখুন, বাকি গ্রাফিক্স আমাদের AI বানাবে</div>
+<section id="dashboard" class="page active">
+ <div class="hero">
+  <h1>Create Amazing Videos with Motion AI</h1>
+  <p>Transform your voice and script into cinematic animated stories.</p>
+  <button class="btn" onclick="showPage('create')">✦ Create New Video</button>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="muted">Total Projects</div><div class="stat" id="totalProjects">0</div></div>
+  <div class="card"><div class="muted">Completed Videos</div><div class="stat" id="completedVideos">0</div></div>
+  <div class="card"><div class="muted">Uploaded Audio</div><div class="stat" id="audioCount">0</div></div>
+ </div>
+ <div class="card">
+  <h3>Quick Start</h3>
+  <p class="muted">Upload your voice, add your script and select your animation style.</p>
+  <button class="btn" onclick="showPage('create')">Start Creating →</button>
+ </div>
+ <div class="card"><h3>Recent Projects</h3><div id="recentProjects">No projects yet.</div></div>
+</section>
 
-      <label>আপনার স্ক্রিপ্ট</label>
-      <textarea id="script" placeholder="যেমন: আমাদের কোম্পানি ঢাকায় তাজা সবজি বিক্রি করে..."></textarea>
+<section id="create" class="page">
+ <div class="hero">
+  <h1>✦ AI Video Creator</h1>
+  <p>Create an animated video from your voice and script.</p>
+ </div>
+ <div class="card">
+  <h3>01. Upload Your Voice</h3>
+  <div class="upload">
+   <p>🎙 Upload your audio file</p>
+   <input id="audioFile" type="file" accept=".mp3,.wav,.m4a,audio/*">
+   <div class="small" id="audioName">MP3 / WAV / M4A supported</div>
+   <div class="actions">
+    <button class="btn secondary" onclick="startRecording()">● Start Recording</button>
+    <button class="btn danger" onclick="stopRecording()">■ Stop Recording</button>
+   </div>
+   <audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>
+  </div>
+ </div>
 
-      <div class="row">
-        <div>
-          <label>ভয়েস</label>
-          <select id="voiceSel"><option value="">ভয়েস লোড হচ্ছে...</option></select>
-        </div>
-        <div>
-          <label>ভয়েসের গতি</label>
-          <select id="voiceRate">
-            <option value="0.85">ধীর</option>
-            <option value="1" selected>সাধারণ</option>
-            <option value="1.15">দ্রুত</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn alt" id="voiceTest">ভয়েস শুনে দেখুন</button>
+ <div class="card">
+  <h3>02. Write Your Script</h3>
+  <textarea id="script" placeholder="Write or paste your video script here..."></textarea>
+  <div class="actions">
+   <button class="btn secondary" onclick="countWords()">Count Words</button>
+   <span class="small" id="wordCount">0 words</span>
+  </div>
+ </div>
 
-      <label>স্টাইল</label>
-      <div class="chips" id="styleChips">
-        <div class="chip on" data-v="clean SaaS explainer: flat modern shapes, soft gradients, smooth easing, calm professional pace">পরিষ্কার এক্সপ্লেইনার</div>
-        <div class="chip" data-v="bold energetic social media reel: fast cuts, huge text, punchy overshoot, high contrast">সোশ্যাল রিল</div>
-        <div class="chip" data-v="elegant minimal corporate: generous whitespace, thin lines, slow graceful fades">কর্পোরেট মিনিমাল</div>
-        <div class="chip" data-v="playful colorful education style: rounded shapes, friendly icons, bouncy motion">শিক্ষামূলক</div>
-      </div>
+ <div class="card">
+  <h3>03. Video Settings</h3>
+  <label>Video Title</label>
+  <input id="videoTitle" placeholder="Enter your video title">
+  <label>Video Format</label>
+  <div class="format-grid">
+   <button class="format selected" onclick="chooseFormat('9:16',this)">📱 Reels / Shorts<br>9:16</button>
+   <button class="format" onclick="chooseFormat('16:9',this)">📺 YouTube<br>16:9</button>
+   <button class="format" onclick="chooseFormat('1:1',this)">▣ Feed<br>1:1</button>
+  </div>
+  <label>Animation Style</label>
+  <select id="style">
+   <option value="Realistic 3D Cinematic">Realistic 3D Cinematic</option>
+   <option value="3D Cartoon">3D Cartoon</option>
+   <option value="Realistic Documentary">Realistic Documentary</option>
+   <option value="Anime">Anime</option>
+   <option value="Whiteboard Animation">Whiteboard Animation</option>
+   <option value="Motion Graphics">Motion Graphics</option>
+   <option value="Pixar-style inspired 3D">Stylized 3D Animation</option>
+  </select>
+  <label>Scene Detail</label>
+  <select id="quality">
+   <option>Standard</option>
+   <option selected>High Quality</option>
+   <option>Ultra Quality</option>
+  </select>
+  <label>Background Scene Instructions</label>
+  <textarea id="scene" placeholder="Describe the background and visual scenes you want. AI should match the scenes to the script..."></textarea>
+  <label>Language</label>
+  <select id="language">
+   <option>Bangla</option><option>English</option><option>Hindi</option>
+  </select>
+  <div class="actions">
+   <button class="btn" onclick="createProject()">✦ Generate Project</button>
+   <button class="btn secondary" onclick="saveDraft()">Save Draft</button>
+  </div>
+  <p class="small">Real AI generation requires a configured video generation API and backend.</p>
+ </div>
+ <div class="card">
+  <h3>Video Preview</h3>
+  <div class="preview" id="preview">Your generated video will appear here.</div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="small" id="generationStatus">Waiting for generation...</p>
+ </div>
+</section>
 
-      <div class="row">
-        <div>
-          <label>দৈর্ঘ্য</label>
-          <select id="duration">
-            <option value="15">১৫ সেকেন্ড</option>
-            <option value="30" selected>৩০ সেকেন্ড</option>
-            <option value="45">৪৫ সেকেন্ড</option>
-            <option value="60">১ মিনিট</option>
-          </select>
-        </div>
-        <div>
-          <label>রংয়ের ছক</label>
-          <select id="palette">
-            <option value="deep green background #06150f with yellow #dce522 accent and white text">সবুজ + হলুদ</option>
-            <option value="deep navy background #0a1228 with cyan #22d3ee accent and white text">নেভি + সায়ান</option>
-            <option value="near black background #0b0b0f with orange #ff7a1a accent and white text">কালো + কমলা</option>
-            <option value="clean white background #ffffff with indigo #4f46e5 accent and dark text">সাদা + ইন্ডিগো</option>
-          </select>
-        </div>
-      </div>
+<section id="projects" class="page">
+ <div class="hero"><h1>My Projects</h1><p>Manage your animation projects.</p></div>
+ <div class="card" id="projectList">No projects yet.</div>
+</section>
 
-      <div class="row">
-        <div>
-          <label>ভাষা</label>
-          <select id="lang">
-            <option value="Bangla">বাংলা</option>
-            <option value="English">English</option>
-          </select>
-        </div>
-        <div>
-          <label>আকার</label>
-          <select id="ratio">
-            <option value="16/9">ল্যান্ডস্কেপ 16:9</option>
-            <option value="9/16">ভার্টিক্যাল 9:16</option>
-            <option value="1/1">স্কোয়ার 1:1</option>
-          </select>
-        </div>
-      </div>
+<section id="media" class="page">
+ <div class="hero"><h1>Media Library</h1><p>Manage your uploaded media.</p></div>
+ <div class="card">
+  <h3>Upload Media</h3>
+  <input id="mediaFile" type="file" accept="audio/*,image/*,video/*" multiple>
+  <div id="mediaList" style="margin-top:15px"></div>
+ </div>
+</section>
 
-      <button class="btn" id="go">ভিডিও বানাও</button>
-      <div id="status"></div>
-    </div>
+<section id="history" class="page">
+ <div class="hero"><h1>Generation History</h1></div>
+ <div class="card" id="historyList">No generation history.</div>
+</section>
 
-    <div class="card">
-      <h2>প্রিভিউ</h2>
-      <div class="sub">তৈরি হলে এখানে চলবে</div>
-      <div class="player">
-        <div id="stageBox">
-          <div id="stage"><div class="empty">এখনো কোনো ভিডিও নেই</div></div>
-        </div>
-        <div class="controls">
-          <button id="playBtn">প্লে</button>
-          <div class="bar"><div id="barFill"></div></div>
-          <div class="time" id="timeTxt">0:00</div>
-          <button id="fsBtn">ফুল</button>
-        </div>
-      </div>
-      <div class="row">
-        <div><button class="btn alt" id="saveVideo">সংরক্ষণ করো</button></div>
-        <div><button class="btn alt" id="dlHtml">ফাইল ডাউনলোড</button></div>
-      </div>
-      <div class="tip">MP4 ডাউনলোড (720p, 1080p) পরের ধাপে আসবে। এখন ফাইল ডাউনলোড দিয়ে ভিডিও সংরক্ষণ করা যায়।</div>
-    </div>
-  </section>
+<section id="settings" class="page">
+ <div class="hero"><h1>Settings</h1></div>
+ <div class="card">
+  <h3>Appearance</h3>
+  <label>Theme</label>
+  <select id="theme" onchange="changeTheme()">
+   <option value="dark">Dark</option><option value="light">Light</option>
+  </select>
+  <h3>Preferences</h3>
+  <label>Default Language</label>
+  <select><option>Bangla</option><option>English</option></select>
+  <button class="btn" onclick="alert('Preferences saved in this preview.')">Save Settings</button>
+ </div>
+</section>
 
-  <section id="tab-videos" class="hidden">
-    <div class="card">
-      <h2>আমার ভিডিও</h2>
-      <div class="sub">এই ফোনে সংরক্ষিত ভিডিওগুলো</div>
-      <div id="vlist"></div>
-    </div>
-  </section>
-
-  <section id="tab-settings" class="hidden">
-    <div class="card">
-      <h2>AI সংযোগ</h2>
-      <div class="sub">আপনার নিজস্ব Gemini key, শুধু আপনার ফোনেই থাকে</div>
-      <label>Gemini API key</label>
-      <input id="key" type="password" placeholder="এখানে key বসান">
-      <button class="btn" id="save">key সংরক্ষণ করুন</button>
-      <a class="btn alt" style="display:block;text-align:center;text-decoration:none;" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key পাওয়ার জায়গায় যান</a>
-      <div class="tip">
-        ১. উপরের বোতাম চাপুন, Google AI Studio নতুন ট্যাবে খুলবে।<br>
-        ২. সেখানে Create API key চেপে key বানিয়ে কপি করুন।<br>
-        ৩. এখানে ফিরে এসে বসিয়ে সংরক্ষণ করুন।
-      </div>
-    </div>
-  </section>
+<section id="profile" class="page">
+ <div class="hero"><h1>My Profile</h1></div>
+ <div class="card">
+  <label>Name</label><input id="profileName" placeholder="Your name">
+  <label>Email</label><input id="profileEmail" placeholder="Your email">
+  <button class="btn" onclick="saveProfile()">Save Profile</button>
+ </div>
+</section>
 
 </main>
+</div>
 
 <script>
-const $ = id => document.getElementById(id);
-const keyEl = $('key');
-let currentHtml = '';
-let styleVal = document.querySelector('#styleChips .chip.on').dataset.v;
-let voices = [];
-let playing = false;
-let startTime = 0;
-let totalSec = 30;
-let timer = null;
+let projects=JSON.parse(localStorage.getItem('motionProjects')||'[]');
+let selectedFormat='9:16';
+let recorder=null,recordedChunks=[];
+let mediaStream=null;
+let currentAudioURL=null;
 
-function refreshBadge() {
-  const k = localStorage.getItem('gkey');
-  $('keyBadge').textContent = k ? 'key দেওয়া আছে' : 'key নেই';
+function persist(){
+ localStorage.setItem('motionProjects',JSON.stringify(projects));
+ updateDashboard();
 }
-keyEl.value = localStorage.getItem('gkey') || '';
-refreshBadge();
 
-document.querySelectorAll('nav button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    ['studio','videos','settings'].forEach(t => $('tab-' + t).classList.toggle('hidden', b.dataset.tab !== t));
-    if (b.dataset.tab === 'videos') renderVideos();
-  };
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ const titles={dashboard:'Dashboard',create:'Create Animation',projects:'My Projects',media:'Media Library',history:'Generation History',settings:'Settings',profile:'My Profile'};
+ document.getElementById('pageTitle').textContent=titles[id];
+ if(id==='projects')renderProjects();
+ if(id==='history')renderHistory();
+}
+
+function updateDashboard(){
+ document.getElementById('totalProjects').textContent=projects.length;
+ document.getElementById('completedVideos').textContent=projects.filter(p=>p.status==='Completed').length;
+ document.getElementById('audioCount').textContent=projects.filter(p=>p.audio).length;
+ document.getElementById('recentProjects').innerHTML=projects.slice(-3).reverse().map(p=>`<div class="project"><span>${escapeHTML(p.title)}</span><span class="badge">${p.status}</span></div>`).join('')||'No projects yet.';
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('audioFile').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>100*1024*1024){alert('Audio file must be under 100 MB.');return;}
+ if(currentAudioURL)URL.revokeObjectURL(currentAudioURL);
+ currentAudioURL=URL.createObjectURL(file);
+ document.getElementById('audioName').textContent=file.name;
+ document.getElementById('audioPlayer').src=currentAudioURL;
 });
 
-document.querySelectorAll('#styleChips .chip').forEach(c => {
-  c.onclick = () => {
-    document.querySelectorAll('#styleChips .chip').forEach(x => x.classList.remove('on'));
-    c.classList.add('on');
-    styleVal = c.dataset.v;
+async function startRecording(){
+ try{
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedChunks=[];
+  recorder=new MediaRecorder(mediaStream);
+  recorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+  recorder.onstop=()=>{
+   const blob=new Blob(recordedChunks,{type:recorder.mimeType||'audio/webm'});
+   if(currentAudioURL)URL.revokeObjectURL(currentAudioURL);
+   currentAudioURL=URL.createObjectURL(blob);
+   document.getElementById('audioPlayer').src=currentAudioURL;
+   document.getElementById('audioName').textContent='Recorded voice';
+   document.getElementById('audioFile').value='';
+   mediaStream.getTracks().forEach(t=>t.stop());
   };
+  recorder.start();
+  alert('Recording started.');
+ }catch(e){alert('Microphone permission is required.');}
+}
+function stopRecording(){
+ if(recorder&&recorder.state==='recording')recorder.stop();
+}
+
+function chooseFormat(format,button){
+ selectedFormat=format;
+ document.querySelectorAll('.format').forEach(b=>b.classList.remove('selected'));
+ button.classList.add('selected');
+}
+function countWords(){
+ const s=document.getElementById('script').value.trim();
+ document.getElementById('wordCount').textContent=(s?s.split(/\s+/).length:0)+' words';
+}
+
+function createProject(){
+ const title=document.getElementById('videoTitle').value.trim()||'Untitled Animation';
+ const script=document.getElementById('script').value.trim();
+ const file=document.getElementById('audioFile').files[0];
+ if(!script&&!file&&!currentAudioURL){alert('Please add a script or audio first.');return;}
+ const project={
+  id:Date.now(),title,script,
+  audio:file?file.name:(currentAudioURL?'Recorded audio':''),
+  format:selectedFormat,
+  style:document.getElementById('style').value,
+  quality:document.getElementById('quality').value,
+  scene:document.getElementById('scene').value,
+  language:document.getElementById('language').value,
+  status:'Draft',
+  date:new Date().toLocaleString()
+ };
+ projects.push(project);
+ persist();
+ document.getElementById('preview').innerHTML='<div><h3>Project Created Successfully</h3><p class="muted">Your project is saved. Connect an AI video API to render the animation.</p></div>';
+ document.getElementById('generationStatus').textContent='Project saved — AI renderer not connected.';
+ renderProjects();
+}
+
+function saveDraft(){createProject();}
+
+function renderProjects(){
+ const el=document.getElementById('projectList');
+ el.innerHTML=projects.slice().reverse().map(p=>`
+ <div class="project"><div><b>${escapeHTML(p.title)}</b><div class="small">${escapeHTML(p.date)} · ${p.format} · ${escapeHTML(p.style)}</div></div>
+ <div><span class="badge">${p.status}</span> <button class="btn danger" onclick="deleteProject(${p.id})">Delete</button></div></div>`).join('')||'No projects yet.';
+}
+function renderHistory(){
+ document.getElementById('historyList').innerHTML=projects.slice().reverse().map(p=>`<div class="project">${escapeHTML(p.title)} <span class="badge">${p.status}</span></div>`).join('')||'No history yet.';
+}
+function deleteProject(id){
+ if(confirm('Delete this project?')){
+ projects=projects.filter(p=>p.id!==id);persist();renderProjects();
+ }
+}
+
+document.getElementById('mediaFile').addEventListener('change',e=>{
+ const list=document.getElementById('mediaList');
+ [...e.target.files].forEach(f=>{
+  const item=document.createElement('div');
+  item.className='project';
+  item.textContent=f.name+' · '+Math.round(f.size/1024)+' KB';
+  list.appendChild(item);
+ });
 });
 
-$('save').onclick = () => {
-  localStorage.setItem('gkey', keyEl.value.trim());
-  refreshBadge();
-  alert('key সংরক্ষণ হয়েছে');
-};
-
-/* ---------- Voice ---------- */
-function loadVoices() {
-  voices = speechSynthesis.getVoices();
-  const sel = $('voiceSel');
-  sel.innerHTML = '';
-  const bn = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('bn'));
-  const list = bn.length ? bn.concat(voices.filter(v => !bn.includes(v))) : voices;
-  if (!list.length) { sel.innerHTML = '<option value="">কোনো ভয়েস পাওয়া যায়নি</option>'; return; }
-  list.forEach((v, i) => {
-    const o = document.createElement('option');
-    o.value = voices.indexOf(v);
-    o.textContent = v.name + ' (' + v.lang + ')';
-    sel.appendChild(o);
-  });
+function changeTheme(){
+ if(document.getElementById('theme').value==='light'){
+  document.documentElement.style.setProperty('--bg','#f1f5fb');
+  document.documentElement.style.setProperty('--panel','#ffffff');
+  document.documentElement.style.setProperty('--text','#162033');
+  document.documentElement.style.setProperty('--muted','#5b677a');
+ }else{
+  document.documentElement.style.setProperty('--bg','#080d19');
+  document.documentElement.style.setProperty('--panel','#111a2b');
+  document.documentElement.style.setProperty('--text','#f4f7ff');
+  document.documentElement.style.setProperty('--muted','#94a3b8');
+ }
 }
-if ('speechSynthesis' in window) {
-  loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
+function saveProfile(){
+ const n=document.getElementById('profileName').value;
+ const e=document.getElementById('profileEmail').value;
+ localStorage.setItem('motionProfile',JSON.stringify({n,e}));
+ alert('Profile saved on this device.');
 }
-function speak(text) {
-  if (!('speechSynthesis' in window) || !text) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const v = voices[parseInt($('voiceSel').value)];
-  if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'bn-BD'; }
-  u.rate = parseFloat($('voiceRate').value);
-  speechSynthesis.speak(u);
+function localLogin(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password){document.getElementById('authMessage').textContent='Enter email and password.';return;}
+ localStorage.setItem('motionUser',JSON.stringify({email}));
+ document.getElementById('auth').style.display='none';
+ document.getElementById('avatar').textContent=email[0].toUpperCase();
 }
-$('voiceTest').onclick = () => speak('আমাদের কোম্পানির ভিডিওতে আপনাকে স্বাগতম');
-
-/* ---------- Videos list ---------- */
-function getVideos() { try { return JSON.parse(localStorage.getItem('videos') || '[]'); } catch (e) { return []; } }
-function renderVideos() {
-  const list = getVideos();
-  const box = $('vlist');
-  box.innerHTML = '';
-  if (!list.length) { box.innerHTML = '<div class="empty">এখনো কোনো ভিডিও সংরক্ষণ করা হয়নি</div>'; return; }
-  list.forEach((v, i) => {
-    const d = document.createElement('div');
-    d.className = 'vitem';
-    d.innerHTML = '<span></span><button>চালাও</button><button class="del">মুছুন</button>';
-    d.querySelector('span').textContent = v.title;
-    d.querySelectorAll('button')[0].onclick = () => { showVideo(v.html, v.ratio); document.querySelector('[data-tab=studio]').click(); };
-    d.querySelectorAll('button')[1].onclick = () => { const l = getVideos(); l.splice(i, 1); localStorage.setItem('videos', JSON.stringify(l)); renderVideos(); };
-    box.appendChild(d);
-  });
+function googleLogin(){
+ alert('Google OAuth is not connected. Configure Firebase Authentication first.');
 }
-
-/* ---------- Player: fit the whole video inside the box ---------- */
-function fitFrame() {
-  const stage = $('stage');
-  const frame = stage.querySelector('iframe');
-  if (!frame) return;
-  const ratio = stage.dataset.ratio || '16/9';
-  const parts = ratio.split('/');
-  const rw = parseFloat(parts[0]), rh = parseFloat(parts[1]);
-  const baseW = 1280;
-  const baseH = Math.round(baseW * rh / rw);
-  const boxW = stage.clientWidth;
-  const scale = boxW / baseW;
-  frame.style.width = baseW + 'px';
-  frame.style.height = baseH + 'px';
-  frame.style.transform = 'scale(' + scale + ')';
+function logout(){
+ document.getElementById('auth').style.display='flex';
 }
-window.addEventListener('resize', fitFrame);
-
-function showVideo(html, ratio) {
-  currentHtml = html;
-  const r = ratio || $('ratio').value;
-  const stage = $('stage');
-  stage.dataset.ratio = r;
-  stage.style.aspectRatio = r;
-  if (r === '9/16') { stage.style.maxWidth = '360px'; } else if (r === '1/1') { stage.style.maxWidth = '520px'; } else { stage.style.maxWidth = '100%'; }
-  stage.innerHTML = '';
-  const frame = document.createElement('iframe');
-  frame.srcdoc = html;
-  stage.appendChild(frame);
-  fitFrame();
-  totalSec = parseInt($('duration').value) || 30;
-  startPlayer(true);
-}
-
-function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-function startPlayer(speakToo) {
-  clearInterval(timer);
-  startTime = Date.now();
-  playing = true;
-  $('playBtn').textContent = 'থামাও';
-  if (speakToo) speak($('script').value.trim());
-  timer = setInterval(() => {
-    let el = (Date.now() - startTime) / 1000;
-    if (el >= totalSec) { startTime = Date.now(); el = 0; if ($('script').value.trim()) speak($('script').value.trim()); }
-    $('barFill').style.width = (el / totalSec * 100) + '%';
-    $('timeTxt').textContent = fmt(el) + ' / ' + fmt(totalSec);
-  }, 200);
-}
-function stopPlayer() {
-  clearInterval(timer);
-  playing = false;
-  $('playBtn').textContent = 'প্লে';
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-}
-$('playBtn').onclick = () => {
-  if (!currentHtml) return;
-  if (playing) { stopPlayer(); }
-  else { const stage = $('stage'); const r = stage.dataset.ratio; showVideo(currentHtml, r); }
-};
-$('fsBtn').onclick = () => {
-  const el = $('stage');
-  if (el.requestFullscreen) el.requestFullscreen();
-  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-};
-document.addEventListener('fullscreenchange', () => setTimeout(fitFrame, 150));
-
-$('saveVideo').onclick = () => {
-  if (!currentHtml) { alert('আগে একটা ভিডিও বানান'); return; }
-  const list = getVideos();
-  list.unshift({ title: ($('script').value.trim().slice(0, 40) || 'ভিডিও'), html: currentHtml, ratio: $('stage').dataset.ratio });
-  localStorage.setItem('videos', JSON.stringify(list.slice(0, 20)));
-  alert('সংরক্ষণ হয়েছে');
-};
-$('dlHtml').onclick = () => {
-  if (!currentHtml) { alert('আগে একটা ভিডিও বানান'); return; }
-  const blob = new Blob([currentHtml], { type: 'text/html' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'motion-video.html';
-  a.click();
-};
-
-/* ---------- Master prompt ---------- */
-const MASTER = `
-You are a world-class senior motion graphics designer and creative coder. Convert the user's script into ONE complete, self-contained HTML page (HTML + CSS + JS in a single file, no external libraries, no network requests, no external images or fonts). It plays as a premium animated explainer video.
-
-=== STAGE ===
-- The page is rendered inside a fixed 1280 pixel wide canvas (height follows the aspect ratio). Build a single root stage element with position:relative, width:100vw, height:100vh, overflow:hidden. html and body margin 0, overflow hidden. Size text and shapes with vw, vh or percentages of the stage so nothing is ever cut off, in any aspect ratio.
-- Respect the requested palette exactly. Define CSS variables for background, text, accent, accent-soft and muted.
-
-=== LIVING BACKGROUND (very important) ===
-- The background is never one flat color and never plain black. Every scene has its own distinct background built from layered elements, and the background changes with each scene with a smooth cross-fade of about 600 ms.
-- Rotate through these background types across scenes, using the palette colors: (1) a soft multi-stop gradient with slowly drifting blurred color blobs, (2) a subtle animated grid or dot pattern with perspective, (3) large translucent circles and rings that float and rotate, (4) diagonal light beams or streaks sweeping slowly, (5) gentle wave layers moving at different speeds, (6) a field of small glowing particles drifting upward.
-- Add parallax: background layers move at different slow speeds, and a faint vignette darkens the corners. Everything in the background is built with CSS gradients, CSS shapes or inline SVG.
-
-=== SCENE STRUCTURE ===
-- Break the script into 4 to 8 scenes. One idea per scene. Each scene has a short headline (maximum 7 words) and at most one short supporting line, written in the language of the script.
-- Only ONE scene's text is visible at any moment. A scene must fully finish its exit animation and then be hidden (display:none) BEFORE the next scene's text begins to enter. Text from two scenes must never be on screen together. This is the most important rule. Backgrounds may cross-fade, text may not.
-- Every scene has a main visual: a large emoji or an inline SVG illustration made of simple shapes that illustrates the idea, never a text-only scene. Place the visual above or beside the text without overlapping it.
-- Scene length follows reading speed: roughly 0.35 seconds per word plus 1.2 seconds hold, scaled so the total matches the requested duration.
-
-=== PREMIUM MOTION ===
-- Never use linear easing. Entrances use cubic-bezier(0.22, 1, 0.36, 1). Icons use a gentle overshoot cubic-bezier(0.34, 1.56, 0.64, 1). Exits are about 60 percent of the entrance time and use ease-in.
-- Stagger the headline word by word, 70 to 110 ms apart. Each word fades in, rises about 24px and loses a slight blur. For Bangla never split into letters, always split by words, so conjunct letters stay intact.
-- Order of arrival: background first, then the visual, then the headline, then the supporting line, each offset by about 150 ms.
-- Add depth: soft drop shadows under the visual, a subtle glow behind the accent words, and slightly different scale and blur on background layers. The visual pops from scale 0.6 to 1 with overshoot, then floats gently up and down.
-- Scene transitions vary between slide, soft zoom and fade while staying consistent in tone. Add a thin accent line that draws across during each scene.
-- Include a slim progress bar at the bottom that fills across the whole video. Leave a 300 ms empty pause between scenes.
-
-=== TYPOGRAPHY ===
-- font-family: 'Noto Sans Bengali','Hind Siliguri','Kalpurush',system-ui,sans-serif. Headline size about 6 vw for landscape, never below 26px. Supporting line about 55 percent of the headline size. Strong contrast against the background, add a soft text shadow where needed.
-- Center align with at least 8 percent padding on every side. Text must wrap and never overflow or clip. line-height 1.35.
-
-=== TIMING ENGINE ===
-- Drive everything from one JavaScript timeline using async functions with await sleep(ms). Use CSS transitions or the Web Animations API for the motion. Reset all scene state before each scene begins.
-- The whole video loops forever, restarting cleanly from scene one.
-
-=== OUTPUT ===
-- Output ONLY the raw HTML document, starting with <!DOCTYPE html>. No markdown fences, no commentary.
-`;
-
-async function generate() {
-  const key = keyEl.value.trim() || localStorage.getItem('gkey') || '';
-  const script = $('script').value.trim();
-  const status = $('status');
-  if (!key) { status.textContent = 'প্রথমে সেটিংসে গিয়ে key বসান'; return; }
-  if (!script) { status.textContent = 'স্ক্রিপ্ট লিখুন'; return; }
-  $('go').disabled = true;
-  stopPlayer();
-  status.textContent = 'AI অ্যানিমেশন বানাচ্ছে, ১০ থেকে ২০ সেকেন্ড লাগতে পারে...';
-
-  const prompt = MASTER
-    + '\nSTYLE: ' + styleVal
-    + '\nPALETTE: ' + $('palette').value
-    + '\nLANGUAGE of all on-screen text: ' + $('lang').value
-    + '\nASPECT RATIO: ' + $('ratio').value
-    + '\nTOTAL DURATION: about ' + $('duration').value + ' seconds'
-    + '\n\nSCRIPT:\n' + script;
-
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + key, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const data = await res.json();
-    if (data.error) { status.textContent = 'ভুল: ' + data.error.message; $('go').disabled = false; return; }
-    let html = data.candidates[0].content.parts[0].text;
-    html = html.replace(/^```html\s*/i, '').replace(/```\s*$/, '');
-    showVideo(html);
-    status.textContent = 'তৈরি হয়েছে!';
-  } catch (e) {
-    status.textContent = 'সমস্যা হয়েছে: ' + e.message;
-  }
-  $('go').disabled = false;
-}
-$('go').onclick = generate;
+(function init(){
+ const user=JSON.parse(localStorage.getItem('motionUser')||'null');
+ if(!user)document.getElementById('auth').style.display='flex';
+ else document.getElementById('avatar').textContent=user.email[0].toUpperCase();
+ const profile=JSON.parse(localStorage.getItem('motionProfile')||'null');
+ if(profile){
+  document.getElementById('profileName').value=profile.n||'';
+  document.getElementById('profileEmail').value=profile.e||'';
+ }
+ updateDashboard();
+})();
 </script>
 </body>
 </html>
