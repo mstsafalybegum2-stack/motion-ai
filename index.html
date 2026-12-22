@@ -21,7 +21,7 @@
   .card .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
   label { display: block; font-size: 12px; margin: 12px 0 6px; color: var(--muted); font-weight: 600; }
   input, textarea, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #25483a; background: #0f2a20; color: #fff; font-size: 15px; font-family: inherit; }
-  textarea { height: 140px; resize: vertical; line-height: 1.6; }
+  textarea { height: 90px; resize: vertical; line-height: 1.6; }
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; min-width: 0; }
   .btn { margin-top: 14px; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #000; font-weight: 800; font-size: 15px; width: 100%; cursor: pointer; }
@@ -29,10 +29,6 @@
   .btn.alt { background: #15332a; color: var(--accent); border: 1px solid var(--line); }
   .tip { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.8; }
   #status { margin-top: 12px; font-size: 14px; color: #9fe8c2; min-height: 20px; }
-  #stage { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
-  #stage iframe { width: 100%; height: 100%; border: 0; }
-  .toolbar { display: flex; gap: 8px; margin-top: 10px; }
-  .toolbar .btn { margin-top: 0; font-size: 13px; padding: 10px; }
   .hidden { display: none; }
   .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
@@ -42,6 +38,16 @@
   .vitem span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vitem button { padding: 6px 10px; border-radius: 8px; border: 0; background: var(--accent); color: #000; font-weight: 700; font-size: 12px; }
   .vitem button.del { background: #3a1d1d; color: #f99; }
+
+  .player { background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  #stageBox { width: 100%; display: flex; justify-content: center; background: #000; }
+  #stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+  #stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
+  .controls { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0a1a13; }
+  .controls button { border: 0; background: var(--accent); color: #000; font-weight: 800; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  .bar { flex: 1; height: 6px; background: #1a3a2d; border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0%; background: var(--accent); }
+  .time { font-size: 12px; color: var(--muted); min-width: 70px; text-align: right; }
 </style>
 </head>
 <body>
@@ -66,6 +72,22 @@
 
       <label>আপনার স্ক্রিপ্ট</label>
       <textarea id="script" placeholder="যেমন: আমাদের কোম্পানি ঢাকায় তাজা সবজি বিক্রি করে..."></textarea>
+
+      <div class="row">
+        <div>
+          <label>ভয়েস</label>
+          <select id="voiceSel"><option value="">ভয়েস লোড হচ্ছে...</option></select>
+        </div>
+        <div>
+          <label>ভয়েসের গতি</label>
+          <select id="voiceRate">
+            <option value="0.85">ধীর</option>
+            <option value="1" selected>সাধারণ</option>
+            <option value="1.15">দ্রুত</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn alt" id="voiceTest">ভয়েস শুনে দেখুন</button>
 
       <label>স্টাইল</label>
       <div class="chips" id="styleChips">
@@ -121,11 +143,22 @@
     <div class="card">
       <h2>প্রিভিউ</h2>
       <div class="sub">তৈরি হলে এখানে চলবে</div>
-      <div id="stage"><div class="empty">এখনো কোনো ভিডিও নেই</div></div>
-      <div class="toolbar">
-        <button class="btn alt" id="replay">আবার চালাও</button>
-        <button class="btn alt" id="saveVideo">সংরক্ষণ করো</button>
+      <div class="player">
+        <div id="stageBox">
+          <div id="stage"><div class="empty">এখনো কোনো ভিডিও নেই</div></div>
+        </div>
+        <div class="controls">
+          <button id="playBtn">প্লে</button>
+          <div class="bar"><div id="barFill"></div></div>
+          <div class="time" id="timeTxt">0:00</div>
+          <button id="fsBtn">ফুল</button>
+        </div>
       </div>
+      <div class="row">
+        <div><button class="btn alt" id="saveVideo">সংরক্ষণ করো</button></div>
+        <div><button class="btn alt" id="dlHtml">ফাইল ডাউনলোড</button></div>
+      </div>
+      <div class="tip">MP4 ডাউনলোড (720p, 1080p) পরের ধাপে আসবে। এখন ফাইল ডাউনলোড দিয়ে ভিডিও সংরক্ষণ করা যায়।</div>
     </div>
   </section>
 
@@ -160,6 +193,11 @@ const $ = id => document.getElementById(id);
 const keyEl = $('key');
 let currentHtml = '';
 let styleVal = document.querySelector('#styleChips .chip.on').dataset.v;
+let voices = [];
+let playing = false;
+let startTime = 0;
+let totalSec = 30;
+let timer = null;
 
 function refreshBadge() {
   const k = localStorage.getItem('gkey');
@@ -191,6 +229,37 @@ $('save').onclick = () => {
   alert('key সংরক্ষণ হয়েছে');
 };
 
+/* ---------- Voice ---------- */
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  const sel = $('voiceSel');
+  sel.innerHTML = '';
+  const bn = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('bn'));
+  const list = bn.length ? bn.concat(voices.filter(v => !bn.includes(v))) : voices;
+  if (!list.length) { sel.innerHTML = '<option value="">কোনো ভয়েস পাওয়া যায়নি</option>'; return; }
+  list.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = voices.indexOf(v);
+    o.textContent = v.name + ' (' + v.lang + ')';
+    sel.appendChild(o);
+  });
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices[parseInt($('voiceSel').value)];
+  if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'bn-BD'; }
+  u.rate = parseFloat($('voiceRate').value);
+  speechSynthesis.speak(u);
+}
+$('voiceTest').onclick = () => speak('আমাদের কোম্পানির ভিডিওতে আপনাকে স্বাগতম');
+
+/* ---------- Videos list ---------- */
 function getVideos() { try { return JSON.parse(localStorage.getItem('videos') || '[]'); } catch (e) { return []; } }
 function renderVideos() {
   const list = getVideos();
@@ -202,59 +271,127 @@ function renderVideos() {
     d.className = 'vitem';
     d.innerHTML = '<span></span><button>চালাও</button><button class="del">মুছুন</button>';
     d.querySelector('span').textContent = v.title;
-    d.querySelectorAll('button')[0].onclick = () => { showVideo(v.html); document.querySelector('[data-tab=studio]').click(); };
+    d.querySelectorAll('button')[0].onclick = () => { showVideo(v.html, v.ratio); document.querySelector('[data-tab=studio]').click(); };
     d.querySelectorAll('button')[1].onclick = () => { const l = getVideos(); l.splice(i, 1); localStorage.setItem('videos', JSON.stringify(l)); renderVideos(); };
     box.appendChild(d);
   });
 }
 
-function showVideo(html) {
-  currentHtml = html;
+/* ---------- Player: fit the whole video inside the box ---------- */
+function fitFrame() {
   const stage = $('stage');
-  stage.style.aspectRatio = $('ratio').value;
+  const frame = stage.querySelector('iframe');
+  if (!frame) return;
+  const ratio = stage.dataset.ratio || '16/9';
+  const parts = ratio.split('/');
+  const rw = parseFloat(parts[0]), rh = parseFloat(parts[1]);
+  const baseW = 1280;
+  const baseH = Math.round(baseW * rh / rw);
+  const boxW = stage.clientWidth;
+  const scale = boxW / baseW;
+  frame.style.width = baseW + 'px';
+  frame.style.height = baseH + 'px';
+  frame.style.transform = 'scale(' + scale + ')';
+}
+window.addEventListener('resize', fitFrame);
+
+function showVideo(html, ratio) {
+  currentHtml = html;
+  const r = ratio || $('ratio').value;
+  const stage = $('stage');
+  stage.dataset.ratio = r;
+  stage.style.aspectRatio = r;
+  if (r === '9/16') { stage.style.maxWidth = '360px'; } else if (r === '1/1') { stage.style.maxWidth = '520px'; } else { stage.style.maxWidth = '100%'; }
   stage.innerHTML = '';
   const frame = document.createElement('iframe');
   frame.srcdoc = html;
   stage.appendChild(frame);
+  fitFrame();
+  totalSec = parseInt($('duration').value) || 30;
+  startPlayer(true);
 }
 
-$('replay').onclick = () => { if (currentHtml) showVideo(currentHtml); };
+function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function startPlayer(speakToo) {
+  clearInterval(timer);
+  startTime = Date.now();
+  playing = true;
+  $('playBtn').textContent = 'থামাও';
+  if (speakToo) speak($('script').value.trim());
+  timer = setInterval(() => {
+    let el = (Date.now() - startTime) / 1000;
+    if (el >= totalSec) { startTime = Date.now(); el = 0; if ($('script').value.trim()) speak($('script').value.trim()); }
+    $('barFill').style.width = (el / totalSec * 100) + '%';
+    $('timeTxt').textContent = fmt(el) + ' / ' + fmt(totalSec);
+  }, 200);
+}
+function stopPlayer() {
+  clearInterval(timer);
+  playing = false;
+  $('playBtn').textContent = 'প্লে';
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+$('playBtn').onclick = () => {
+  if (!currentHtml) return;
+  if (playing) { stopPlayer(); }
+  else { const stage = $('stage'); const r = stage.dataset.ratio; showVideo(currentHtml, r); }
+};
+$('fsBtn').onclick = () => {
+  const el = $('stage');
+  if (el.requestFullscreen) el.requestFullscreen();
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+};
+document.addEventListener('fullscreenchange', () => setTimeout(fitFrame, 150));
+
 $('saveVideo').onclick = () => {
   if (!currentHtml) { alert('আগে একটা ভিডিও বানান'); return; }
   const list = getVideos();
-  list.unshift({ title: ($('script').value.trim().slice(0, 40) || 'ভিডিও'), html: currentHtml });
+  list.unshift({ title: ($('script').value.trim().slice(0, 40) || 'ভিডিও'), html: currentHtml, ratio: $('stage').dataset.ratio });
   localStorage.setItem('videos', JSON.stringify(list.slice(0, 20)));
   alert('সংরক্ষণ হয়েছে');
 };
+$('dlHtml').onclick = () => {
+  if (!currentHtml) { alert('আগে একটা ভিডিও বানান'); return; }
+  const blob = new Blob([currentHtml], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'motion-video.html';
+  a.click();
+};
 
+/* ---------- Master prompt ---------- */
 const MASTER = `
-You are a world-class senior motion graphics designer and creative coder. Convert the user's script into ONE complete, self-contained HTML page (HTML + CSS + JS in a single file, no external libraries, no network requests, no external images or fonts). It plays as a polished animated explainer video.
+You are a world-class senior motion graphics designer and creative coder. Convert the user's script into ONE complete, self-contained HTML page (HTML + CSS + JS in a single file, no external libraries, no network requests, no external images or fonts). It plays as a premium animated explainer video.
 
 === STAGE ===
-- html and body fill 100% width and height, margin 0, overflow hidden. Build everything inside one root stage element that fills the viewport. Use viewport units or container-relative sizing so it looks correct in 16:9, 9:16 and 1:1.
-- Respect the requested palette exactly. Build a small set of CSS variables for background, text, accent and a muted tone. Use a subtle gradient background plus 2 or 3 large softly blurred shapes that drift slowly behind everything.
+- The page is rendered inside a fixed 1280 pixel wide canvas (height follows the aspect ratio). Build a single root stage element with position:relative, width:100vw, height:100vh, overflow:hidden. html and body margin 0, overflow hidden. Size text and shapes with vw, vh or percentages of the stage so nothing is ever cut off, in any aspect ratio.
+- Respect the requested palette exactly. Define CSS variables for background, text, accent, accent-soft and muted.
+
+=== LIVING BACKGROUND (very important) ===
+- The background is never one flat color and never plain black. Every scene has its own distinct background built from layered elements, and the background changes with each scene with a smooth cross-fade of about 600 ms.
+- Rotate through these background types across scenes, using the palette colors: (1) a soft multi-stop gradient with slowly drifting blurred color blobs, (2) a subtle animated grid or dot pattern with perspective, (3) large translucent circles and rings that float and rotate, (4) diagonal light beams or streaks sweeping slowly, (5) gentle wave layers moving at different speeds, (6) a field of small glowing particles drifting upward.
+- Add parallax: background layers move at different slow speeds, and a faint vignette darkens the corners. Everything in the background is built with CSS gradients, CSS shapes or inline SVG.
 
 === SCENE STRUCTURE ===
-- Break the script into 4 to 8 scenes. One idea per scene. Give each scene a short headline (maximum 7 words) and at most one short supporting line, written in the language of the script.
-- Only ONE scene is visible at any moment. A scene must fully finish its exit animation and then be set to display:none or visibility:hidden BEFORE the next scene begins to enter. Text from two scenes must never be on screen together. This is the most important rule.
-- Add a visual for every scene: a large emoji or a simple CSS or inline SVG icon or shape group that illustrates the idea, never a blank text-only scene.
-- Scene lengths follow reading speed: roughly 0.35 seconds per word plus 1.2 seconds of hold, scaled so the total matches the requested duration.
+- Break the script into 4 to 8 scenes. One idea per scene. Each scene has a short headline (maximum 7 words) and at most one short supporting line, written in the language of the script.
+- Only ONE scene's text is visible at any moment. A scene must fully finish its exit animation and then be hidden (display:none) BEFORE the next scene's text begins to enter. Text from two scenes must never be on screen together. This is the most important rule. Backgrounds may cross-fade, text may not.
+- Every scene has a main visual: a large emoji or an inline SVG illustration made of simple shapes that illustrates the idea, never a text-only scene. Place the visual above or beside the text without overlapping it.
+- Scene length follows reading speed: roughly 0.35 seconds per word plus 1.2 seconds hold, scaled so the total matches the requested duration.
 
-=== MOTION PRINCIPLES ===
-- Never use linear easing. Entrances use ease-out, for example cubic-bezier(0.22, 1, 0.36, 1). Use a gentle overshoot like cubic-bezier(0.34, 1.56, 0.64, 1) only for icons and badges. Exits are quicker than entrances, about 60 percent of the entrance time, and use ease-in.
-- Stagger text word by word with 70 to 110 ms between words. Each word fades in, slides up about 24px and loses a slight blur. Never animate every letter for Bangla text, because splitting Bangla into letters breaks the conjuncts. Always split by words.
-- Headline first, then icon, then supporting line, each offset by about 150 ms so the eye is led in order.
-- Icons pop with a scale from 0.6 to 1 with overshoot, and then float gently up and down by a few pixels for the rest of the scene.
-- Scene transitions vary between a slide, a soft zoom and a fade, but stay consistent in tone. Add a thin accent colored line that draws across during the scene as a rhythm marker.
-- Include a slim progress bar at the bottom that fills across the whole video duration.
-- Allow a short 300 ms empty pause between scenes so the viewer can breathe.
+=== PREMIUM MOTION ===
+- Never use linear easing. Entrances use cubic-bezier(0.22, 1, 0.36, 1). Icons use a gentle overshoot cubic-bezier(0.34, 1.56, 0.64, 1). Exits are about 60 percent of the entrance time and use ease-in.
+- Stagger the headline word by word, 70 to 110 ms apart. Each word fades in, rises about 24px and loses a slight blur. For Bangla never split into letters, always split by words, so conjunct letters stay intact.
+- Order of arrival: background first, then the visual, then the headline, then the supporting line, each offset by about 150 ms.
+- Add depth: soft drop shadows under the visual, a subtle glow behind the accent words, and slightly different scale and blur on background layers. The visual pops from scale 0.6 to 1 with overshoot, then floats gently up and down.
+- Scene transitions vary between slide, soft zoom and fade while staying consistent in tone. Add a thin accent line that draws across during each scene.
+- Include a slim progress bar at the bottom that fills across the whole video. Leave a 300 ms empty pause between scenes.
 
 === TYPOGRAPHY ===
-- Use font-family: 'Noto Sans Bengali','Hind Siliguri','Kalpurush',system-ui,sans-serif. Headline size around 7 percent of stage height or width whichever is smaller, never smaller than 28px. Supporting line about 55 percent of headline size. Strong contrast between text and background.
-- Center align, generous padding of at least 8 percent on every side. Text must wrap and never overflow or clip. Use word-break: normal and line-height 1.35.
+- font-family: 'Noto Sans Bengali','Hind Siliguri','Kalpurush',system-ui,sans-serif. Headline size about 6 vw for landscape, never below 26px. Supporting line about 55 percent of the headline size. Strong contrast against the background, add a soft text shadow where needed.
+- Center align with at least 8 percent padding on every side. Text must wrap and never overflow or clip. line-height 1.35.
 
 === TIMING ENGINE ===
-- Drive everything from one JavaScript timeline using async functions with await sleep(ms) or setTimeout. Use CSS transitions or the Web Animations API for the actual motion. Reset all scene state before each scene begins.
+- Drive everything from one JavaScript timeline using async functions with await sleep(ms). Use CSS transitions or the Web Animations API for the motion. Reset all scene state before each scene begins.
 - The whole video loops forever, restarting cleanly from scene one.
 
 === OUTPUT ===
@@ -268,7 +405,8 @@ async function generate() {
   if (!key) { status.textContent = 'প্রথমে সেটিংসে গিয়ে key বসান'; return; }
   if (!script) { status.textContent = 'স্ক্রিপ্ট লিখুন'; return; }
   $('go').disabled = true;
-  status.textContent = 'AI অ্যানিমেশন বানাচ্ছে, ১০ থেকে ১৫ সেকেন্ড লাগতে পারে...';
+  stopPlayer();
+  status.textContent = 'AI অ্যানিমেশন বানাচ্ছে, ১০ থেকে ২০ সেকেন্ড লাগতে পারে...';
 
   const prompt = MASTER
     + '\nSTYLE: ' + styleVal
